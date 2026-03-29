@@ -151,7 +151,7 @@ function RecipeCard({ recipe }: Readonly<{ recipe: Recipe }>) {
               </p>
               <div className="flex flex-wrap gap-1.5 mb-3">
                 {recipe.allergens.map((a) => (
-                  <Badge key={a} variant="secondary" className="bg-amber-500/10 text-amber-700">{a}</Badge>
+                  <span key={a} className="inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700">{a}</span>
                 ))}
               </div>
               <div className="flex gap-3">
@@ -215,7 +215,7 @@ export default function MenuPage() {
               </p>
             </div>
             <div className="text-center">
-              <p className="font-bold text-[28px] text-emerald-700 leading-none">344</p>
+              <p className="font-[var(--font-sora)] font-bold text-[28px] text-emerald-700 leading-none">344</p>
               <p className="text-xs text-muted-foreground">repas à produire</p>
             </div>
           </CardContent>
@@ -224,16 +224,16 @@ export default function MenuPage() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {summaryCards.map((card) => (
-            <Card key={card.name} className="hover:shadow-md transition-shadow">
+            <Card key={card.name} className="hover:shadow-lg transition-shadow duration-200">
               <CardContent className="p-5">
                 <span className="text-[32px] mb-3 block">{card.emoji}</span>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">{card.label}</p>
-                <p className="font-bold text-[17px] mb-1">{card.name}</p>
+                <p className="font-[var(--font-sora)] font-bold text-[17px] mb-1">{card.name}</p>
                 <p className="text-[13px] text-muted-foreground leading-snug mb-3">{card.desc}</p>
                 <div className="flex items-center justify-between p-2.5 px-3.5 bg-muted rounded-lg">
                   <span className="text-xs text-muted-foreground">À produire</span>
                   <div>
-                    <span className="font-bold text-xl">{card.qty}</span>{" "}
+                    <span className="font-[var(--font-sora)] font-bold text-xl">{card.qty}</span>{" "}
                     <span className="text-xs text-muted-foreground">portions</span>
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export default function MenuPage() {
           <div key={recipe.id}>
             <div className="font-bold text-lg mb-3 flex items-center gap-2.5">
               {recipe.emoji} {recipe.sectionTitle}
-              <Badge className={recipe.tagColor}>{recipe.qty} portions</Badge>
+              <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full ${recipe.tagColor}`}>{recipe.qty} portions</span>
             </div>
             <RecipeCard recipe={recipe} />
           </div>

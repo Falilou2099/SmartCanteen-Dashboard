@@ -10,8 +10,11 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Utensils, Trash2, Package, CalendarClock,
-  TrendingUp, TrendingDown, AlertTriangle, Clock, BarChart3,
+  TrendingUp, TrendingDown, AlertTriangle, Clock, BarChart3, PiggyBank,
 } from "lucide-react";
+
+/** Estimation annuelle : économies liées à la baisse du gaspillage et à l’ajustement des volumes */
+const SAVINGS_EUROS = 14_280;
 
 const kpis = [
   { label: "Repas prévus aujourd'hui", value: "342", change: "+8%", up: true, sub: "vs hier · Mis à jour il y a 2 min", icon: Utensils, iconBg: "bg-emerald-500/10 text-emerald-600", changeIcon: TrendingUp },
@@ -55,13 +58,38 @@ export default function Home() {
     <>
       <Topbar title="Vue d'ensemble" breadcrumb={[{ label: "Dashboard", href: "/" }]} showNotifDot showHelpBtn />
       <main className="p-6 space-y-6 min-w-0">
+        <Card className="overflow-hidden border-primary/20 bg-gradient-to-r from-primary/8 via-primary/5 to-transparent shadow-sm">
+          <CardContent className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="w-14 h-14 rounded-2xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+              <PiggyBank size={28} strokeWidth={2} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                Impact financier estimé (12 derniers mois)
+              </p>
+              <p className="font-[var(--font-sora)] text-2xl sm:text-[28px] font-bold tracking-tight text-foreground">
+                Vous avez économisé{" "}
+                <span className="text-primary tabular-nums">
+                  {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(SAVINGS_EUROS)}
+                </span>
+              </p>
+              <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">
+                Grâce à la réduction du gaspillage alimentaire et aux volumes de production mieux calés sur la fréquentation réelle.
+              </p>
+            </div>
+            <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/15 text-xs font-semibold px-3 py-1.5 h-fit w-fit">
+              Données consolidées cantine
+            </Badge>
+          </CardContent>
+        </Card>
+
         {/* KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {kpis.map((kpi) => {
             const Icon = kpi.icon;
             const ChangeIcon = kpi.changeIcon;
             return (
-              <Card key={kpi.label} className="hover:shadow-lg transition-all duration-200">
+              <Card key={kpi.label} className="hover:shadow-lg transition-shadow duration-200">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{kpi.label}</span>
@@ -70,10 +98,10 @@ export default function Home() {
                     </div>
                   </div>
                   <p className="font-[var(--font-sora)] text-[28px] font-bold tracking-tight leading-none mb-1.5">{kpi.value}</p>
-                  <Badge variant={kpi.up ? "default" : "destructive"} className={`text-[10px] font-medium ${kpi.up ? "bg-primary/10 text-emerald-700 hover:bg-primary/10" : ""}`}>
-                    {ChangeIcon && <ChangeIcon size={10} className="mr-0.5" />}
+                  <span className={`inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${kpi.up ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>
+                    {ChangeIcon && <ChangeIcon size={10} />}
                     {kpi.change}
-                  </Badge>
+                  </span>
                   <p className="text-[11px] text-muted-foreground mt-1">{kpi.sub}</p>
                 </CardContent>
               </Card>
@@ -87,7 +115,7 @@ export default function Home() {
           <Card>
             <CardHeader className="pb-2 flex-row items-center justify-between">
               <CardTitle className="text-base">Prévisions vs Réalité — 7 derniers jours</CardTitle>
-              <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10">IA Prédictive</Badge>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">IA Prédictive</span>
             </CardHeader>
             <CardContent>
               <div className="w-full h-[220px] bg-gradient-to-b from-emerald-500/5 to-transparent rounded-lg relative overflow-hidden">
@@ -119,7 +147,7 @@ export default function Home() {
           <Card>
             <CardHeader className="pb-2 flex-row items-center justify-between">
               <CardTitle className="text-base">Alertes</CardTitle>
-              <Badge variant="destructive" className="text-[10px]">3 actives</Badge>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">3 actives</span>
             </CardHeader>
             <CardContent className="space-y-0">
               {alerts.map((alert, i) => {
@@ -146,7 +174,7 @@ export default function Home() {
           <Card>
             <CardHeader className="pb-2 flex-row items-center justify-between">
               <CardTitle className="text-base">Menu du jour</CardTitle>
-              <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10">Mardi</Badge>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">Mardi</span>
             </CardHeader>
             <CardContent>
               {menuItems.map((item) => (
@@ -186,13 +214,13 @@ export default function Home() {
                       <TableCell className="text-sm">{s.product}</TableCell>
                       <TableCell className="text-sm font-bold">{s.level}</TableCell>
                       <TableCell>
-                        <Badge variant={s.variant} className={`text-[10px] ${
-                          s.status === "Critique" ? "" :
-                          s.status === "OK" ? "bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10" :
-                          "bg-amber-500/10 text-amber-700 hover:bg-amber-500/10"
+                        <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          s.status === "Critique" ? "bg-destructive/10 text-destructive" :
+                          s.status === "OK" ? "bg-primary/10 text-primary" :
+                          "bg-amber-500/10 text-amber-700"
                         }`}>
                           {s.status}
-                        </Badge>
+                        </span>
                       </TableCell>
                     </TableRow>
                   ))}
