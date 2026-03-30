@@ -26,9 +26,8 @@ function AuthInitializer({ children }: { children: ReactNode }) {
         const data = await res.json();
         setAuth(data.user, data.access_token);
       } catch {
-        logout();
-        Cookies.remove("has_refresh_token");
-        Cookies.remove("refresh_token");
+        await fetch("/api/auth/clear-cookies", { method: "POST", credentials: "include" });
+        await logout();
       }
     };
     init();

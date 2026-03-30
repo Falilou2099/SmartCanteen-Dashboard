@@ -76,11 +76,12 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        useAuthStore.getState().logout();
-        Cookies.remove("has_refresh_token");
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
+        try {
+          await fetch("/api/auth/clear-cookies", { method: "POST", credentials: "include" });
+        } catch {
+          /* ignore */
         }
+        void useAuthStore.getState().logout();
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

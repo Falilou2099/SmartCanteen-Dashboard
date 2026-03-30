@@ -17,7 +17,7 @@ from app.schemas.user import UserRead
 from app.services.auth_service import (
     create_access_token,
     generate_refresh_token,
-    revoke_refresh_token,
+    revoke_all_user_tokens,
     store_refresh_token,
     validate_refresh_token,
     verify_password,
@@ -128,12 +128,13 @@ async def refresh(
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
-    body: RefreshRequest,
+    _body: RefreshRequest,
     request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
 ):
-    revoked = await revoke_refresh_token(db, body.refresh_token)
+    """Révoque tous les refresh tokens du compte (déconnexion effective partout)."""
+    await revoke_all_user_tokens(db, current_user.id)
 
     await log_audit(
         db,
@@ -141,12 +142,6 @@ async def logout(
         actor_id=current_user.id,
         ip_address=get_client_ip(request),
     )
-
-    if not revoked:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"code": "TOKEN_EXPIRED", "message": "Le token est déjà révoqué ou expiré."},
-        )
 
 
 @router.get("/me", response_model=UserRead)

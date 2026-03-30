@@ -1,5 +1,13 @@
+/**
+ * app/(dashboard)/page.tsx — Toast si ?error=unauthorized (middleware / garde rôle).
+ * Modifications : effet toast + router.replace (lignes ajoutées en tête du composant Home).
+ */
+
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Topbar } from "@/components/topbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +62,17 @@ const reservations = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "unauthorized") {
+      toast.error("Vous n'avez pas accès à cette page avec votre rôle actuel.");
+      router.replace("/", { scroll: false });
+    }
+  }, [router]);
+
   return (
     <>
       <Topbar title="Vue d'ensemble" breadcrumb={[{ label: "Dashboard", href: "/" }]} showNotifDot showHelpBtn />

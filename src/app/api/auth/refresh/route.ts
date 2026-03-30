@@ -1,5 +1,6 @@
 /**
  * app/api/auth/refresh/route.ts — Proxy refresh token via httpOnly cookie
+ * Modifications : cookie httpOnly access_token (aligné durée ~15 min, lignes après NextResponse.json).
  */
 
 import { cookies } from "next/headers";
@@ -36,6 +37,15 @@ export async function POST() {
     const response = NextResponse.json({
       access_token: data.access_token,
       user: data.user,
+    });
+
+    const accessMaxAge = 15 * 60;
+    response.cookies.set("access_token", data.access_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: accessMaxAge,
     });
 
     response.cookies.set("refresh_token", data.refresh_token, {

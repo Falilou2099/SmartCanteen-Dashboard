@@ -17,10 +17,6 @@ export async function refreshApi(refreshToken: string): Promise<TokenResponse> {
   return data;
 }
 
-export async function logoutApi(refreshToken: string): Promise<void> {
-  await apiClient.post("/auth/logout", { refresh_token: refreshToken });
-}
-
 export async function getMeApi(): Promise<User> {
   const { data } = await apiClient.get<User>("/auth/me");
   return data;

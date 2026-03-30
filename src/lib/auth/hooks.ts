@@ -1,5 +1,6 @@
 /**
  * lib/auth/hooks.ts — Auth hooks: useAuth, usePermission, useCurrentUser
+ * Modifications : login pose le cookie access_token via /api/auth/access-cookie ; logout délègue au store async (anciennes lignes ~37–61).
  */
 
 "use client";
@@ -7,7 +8,7 @@
 import { useCallback } from "react";
 import Cookies from "js-cookie";
 import { useAuthStore } from "./store";
-import { loginApi, logoutApi } from "@/lib/api/auth";
+import { loginApi } from "@/lib/api/auth";
 import type { Permission, Role, ROLE_PERMISSIONS } from "@/types";
 import { ROLE_PERMISSIONS as PERMS } from "@/types";
 
@@ -38,26 +39,21 @@ export function useAuth() {
     async (email: string, password: string) => {
       const res = await loginApi(email, password);
       setAuth(res.user, res.access_token);
-      Cookies.set("has_refresh_token", "1", { sameSite: "lax" });
-      Cookies.set("refresh_token", res.refresh_token, { sameSite: "lax" });
+      Cookies.set("has_refresh_token", "1", { sameSite: "lax", path: "/" });
+      Cookies.set("refresh_token", res.refresh_token, { sameSite: "lax", path: "/" });
+      await fetch("/api/auth/access-cookie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ access_token: res.access_token }),
+      });
       return res.user;
     },
     [setAuth]
   );
 
   const logout = useCallback(async () => {
-    const refreshToken = Cookies.get("refresh_token");
-    try {
-      if (refreshToken) {
-        await logoutApi(refreshToken);
-      }
-    } catch {
-      /* ignore logout errors */
-    } finally {
-      storeLogout();
-      Cookies.remove("has_refresh_token");
-      Cookies.remove("refresh_token");
-    }
+    await storeLogout();
   }, [storeLogout]);
 
   return { login, logout, isLoading, isAuthenticated, user };
