@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
-import { AppSidebar } from "@/components/app-sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Providers } from "@/lib/providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -29,14 +28,9 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${inter.variable} ${sora.variable}`}>
       <body className="min-h-screen antialiased">
-        <TooltipProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <div className="flex-1 min-w-0 flex flex-col">
-              {children}
-            </div>
-          </div>
-        </TooltipProvider>
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );

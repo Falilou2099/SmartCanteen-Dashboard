@@ -37,7 +37,7 @@ const navSections = [
     title: "Système",
     items: [
       { href: "/display", label: "Écran cantine", icon: Monitor },
-      { href: "/settings/access", label: "Gestion des accès", icon: ShieldCheck },
+      { href: "/settings/members", label: "Gestion des accès", icon: ShieldCheck },
     ],
   },
 ];
